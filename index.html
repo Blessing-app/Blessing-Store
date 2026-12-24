@@ -245,10 +245,13 @@
       .list{grid-template-columns:1fr 1fr}
       .brand-logo{width:300px}
     }
-  </style>
+  
+    [hidden]{display:none!important}.auth-shell{max-width:430px;margin:9vh auto;padding:24px;background:var(--panel);border:1px solid var(--line);border-radius:18px}.auth-shell h1{margin:0 0 8px}.auth-shell p{color:var(--muted);line-height:1.5}.auth-shell input{width:100%;margin:6px 0 12px;padding:12px;border:1px solid var(--line-strong);border-radius:9px;font:inherit;box-sizing:border-box}.auth-shell button,.online-toolbar button{cursor:pointer;font:inherit;border:1px solid var(--line);padding:10px 13px;border-radius:9px;background:var(--brand-soft);color:var(--brand-dark);font-weight:700}.auth-shell button.primary{background:var(--brand);color:white;display:block;width:100%;margin-bottom:8px}.auth-shell button:disabled,.online-toolbar button:disabled{opacity:.55;cursor:wait}.online-toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 12px}.online-toolbar strong{margin-right:auto;font-size:12px;color:var(--brand-dark)}.online-toolbar [role=status]{width:100%;font-size:12px;color:var(--muted)}
+</style>
 </head>
 <body>
-  <main class="shell">
+  <section class="auth-shell" id="authPanel"><img src="./logo-blessing.svg?v=19" alt="Blessing Store" width="64" height="64"><h1>Blessing Store</h1><p>Masuk untuk mengakses data pelanggan yang tersimpan online.</p><form id="loginForm"><label for="ownerEmail">Email pemilik</label><input type="email" id="ownerEmail" value="blessingstore69@gmail.com" readonly autocomplete="username" required><label for="ownerPassword">Kata sandi</label><input type="password" id="ownerPassword" minlength="8" autocomplete="current-password" required><button class="primary" id="loginBtn" type="submit">Masuk</button><button id="activateBtn" type="button">Aktifkan akun pertama</button><p id="authMessage" role="status" aria-live="polite">Memeriksa sesi…</p></form></section>
+<main class="shell" id="appShell" hidden><section class="online-toolbar home-only"><strong id="onlineLabel">Database online</strong><button id="refreshBtn" type="button">Muat ulang</button><button id="logoutBtn" type="button">Keluar</button><span id="syncStatus" role="status" aria-live="polite">Memuat data…</span></section>
     <section class="hero home-only">
       <div class="brandline">
         <img class="brand-logo" src="./logo-blessing.svg?v=19" alt="Blessing Store" />
@@ -370,15 +373,13 @@
 
   <div id="toast" class="toast">Nomor disalin</div>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.76.0/dist/umd/supabase.js"></script>
 <script>
-const SEED = [
-["Listrik Token","AHDI","86250499794"],["Listrik Token","CAHYA","32011934299"],["Listrik Token","EDY RASMUN","14337515309"],["Listrik Token","ENDRI SUSANTO","45091275128"],["Listrik Token","JANI (KONTRAKAN)","14356558115"],["Listrik Token","ANAH RIANAH","86057283987"],["Listrik Token","ATMADJA","56130745856"],["Listrik Token","OSAD","56130745435"],["Listrik Token","EHAN JUHANA","32008963087"],["Listrik Token","KOMANDO UTAMA ( BARNA )","14298102949"],["Listrik Token","SRI BUDIARTI","32001014615"],["Listrik Token","NINING SUHERNI","32004034032"],["Listrik Token","KASDI","45045746745"],["Listrik Token","SUALI CIBUNAR","14434186236"],["Listrik Token","JAJA SUKANDA","32011870436"],["Listrik Token","RUMDIN AL-mu2 14","45052691479"],["Listrik Token","RONI FIRMANSYAH","56801698533"],["Listrik Token","SUHANA","56130745435"],["Listrik Token","LILISUALI (CIBUNAR)","14434186236"],["Listrik Token","MOHAMAD ADITIA","14401374138"],["Listrik Token","MULYANA","45095302456"],["Listrik Token","Maman Aca/AANG MAKMUR","86042638410"],["Listrik Token","JUDIN","14229609764"],["Listrik Token","POS KAMLING","32124860944"],["Listrik Token","NANAN GUNADI","56220334934"],["Listrik Token","MAMAN SUHERMAN","45091290911"],["Listrik Token","ENDANG SUHENDAR","45091275102"],["Listrik Token","UMIYATI","45050328868"],["Listrik Token","HERNI A ADANG","86037843249"],
-["Listrik Bulanan","EMOH","533710089257"],["Listrik Bulanan","NENO SUYANO","533710123768"],["Listrik Bulanan","RUSKANA","533710148926"],["Listrik Bulanan","JAJAI","533710256409"],["Listrik Bulanan","AGUS SUPARMAN ( CEU TITI)","533710316890"],["Listrik Bulanan","ARJA","533710058225"],["Listrik Bulanan","Langgar Nurul yakin","533710189687"],["Listrik Bulanan","KASDJA","533710046558"],["Listrik Bulanan","RADIATMAN / MAMAN ACA","533710300950"],["Listrik Bulanan","SUDINTA","533710179909"],["Listrik Bulanan","SUMARJA","533710046192"],["Listrik Bulanan","SUHARMAN","533710265186"],["Listrik Bulanan","ANDI JUANDI","533710246051"],["Listrik Bulanan","URIP","533710123750"],["Listrik Bulanan","KASMINAH IMING / WA ETI KARIM","533710046168"],["Listrik Bulanan","PENDI","533710148784"],["Listrik Bulanan","AHDA","533710046359"],["Listrik Bulanan","AMBARI","533710046184"],["Listrik Bulanan","MARKUNAH","533710156380"],["Listrik Bulanan","SAPRI","533710086795"],["Listrik Bulanan","NANANG KUSNADI","533710123792"],["Listrik Bulanan","SATINAH","533710046221"],["Listrik Bulanan","SALEH","533710271519"],["Listrik Bulanan","YATNO","533710123735"],["Listrik Bulanan","UU UNDANA","533710321321"],["Listrik Bulanan","SARMIN","533710058170"],["Listrik Bulanan","RUHIMAN SUDINTA (NIA)","533710086787"],["Listrik Bulanan","RASDJA","533710268118"],["Listrik Bulanan","KAMSURI","533710184773"],["Listrik Bulanan","PERNATA AMAN (WA EMIN)","533710086761"],["Listrik Bulanan","SASTRA","533710148153"],["Listrik Bulanan","SAMAD","533710046326"],["Listrik Bulanan","ALENTI","533710271099"],["Listrik Bulanan","JIRAH","533710091304"],["Listrik Bulanan","AHMAD SALIM","533710093684"],["Listrik Bulanan","DEDDI KUSWANDI","533711076463"],["Listrik Bulanan","WASJO","533710325631"],
-["BPJS","MUKIN","03294522843"],["BPJS","KANIS","01267408462"]
-].map((x,i)=>({id:"seed-"+i,category:x[0],name:x[1],number:x[2]}));
-
-const KEY="blessing-store-data-pelanggan-v1";
-let data=load(), editingId=null, activeCategory="";
+const OWNER_EMAIL="blessingstore69@gmail.com";
+const SUPABASE_URL="https://qefxdidkfxrclnhdmtzq.supabase.co";
+const SUPABASE_KEY="sb_publishable_0y8_rAoZrJqYWj-uFazhFw_nn-LKSib";
+const client=window.supabase?.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+let data=[],editingId=null,activeCategory="",ownerSession=false,busy=false,loading=false,ready=false,generation=0,editingVersion=null;
 const $=id=>document.getElementById(id);
 const list=$("list"), search=$("search"), editor=$("editor"), form=$("editorForm");
 const editCategory=$("editCategory"),editName=$("editName"),editNumber=$("editNumber"),deleteBtn=$("deleteBtn");
@@ -423,50 +424,64 @@ editName.addEventListener("input",()=>{
   }
 });
 
-function cleanRecord(item,index){
-  if(!item || typeof item!=="object") return null;
-  const category=String(item.category??"").trim();
-  const name=String(item.name??"").trim().toUpperCase();
-  const number=String(item.number??"").trim();
-  if(!category || !name || !number) return null;
-  return {
-    id:String(item.id??("local-"+index)),
-    category:category==="Token Listrik"?"Listrik Token":category,
-    name,
-    number
-  };
+function authMessage(message){$("authMessage").textContent=message}
+function syncMessage(message){$("syncStatus").textContent=message}
+function syncButtons(){
+  $("refreshBtn").disabled=busy||loading;
+  $("addBtn").disabled=!ready||busy||loading;
+  $("backupExcelBtn").disabled=!ready||busy||loading;
+  for(const el of form.querySelectorAll("button[type=submit],#deleteBtn"))el.disabled=busy||!ready;
 }
-function cloneSeed(){return SEED.map(x=>({...x,name:String(x.name).toUpperCase()}))}
-function load(){
+function resetView(message="Silakan masuk dengan akun pemilik."){
+  generation++;ownerSession=false;ready=false;data=[];editingId=null;editingVersion=null;list.innerHTML="";
+  $("appShell").hidden=true;$("authPanel").hidden=false;$("ownerPassword").value="";
+  authMessage(message);showHome();syncButtons();
+}
+async function readCustomers(){
+  if(!ownerSession||busy||loading)return false;
+  loading=true;syncButtons();const current=++generation;syncMessage("Memuat data…");
   try{
-    const raw=localStorage.getItem(KEY);
-    if(raw){
-      const parsed=JSON.parse(raw);
-      if(Array.isArray(parsed)){
-        const saved=parsed.map(cleanRecord).filter(Boolean);
-        for(const seed of SEED){
-          if(seed.category==="BPJS" && !saved.some(v=>v.category==="BPJS" && v.name===seed.name && v.number===seed.number)){
-            saved.push({...seed});
-          }
-        }
-        if(saved.length) return saved;
-      }
+    const rows=[];for(let offset=0;;offset+=500){
+      const {data:part,error}=await client.from("customers").select("id,category,name,number,version").order("id").range(offset,offset+499);
+      if(error)throw error;rows.push(...(part||[]));if(!part||part.length<500)break;
     }
-  }catch(e){
-    console.warn("Data lokal tidak dapat dibaca:",e);
-  }
-  return cloneSeed();
+    if(current!==generation||!ownerSession)return false;
+    data=rows;ready=true;render();syncMessage("Online • "+rows.length+" pelanggan");return true;
+  }catch(e){if(current===generation){ready=false;data=[];render();syncMessage("Gagal mengambil data. Periksa koneksi lalu muat ulang.");}return false}
+  finally{loading=false;syncButtons()}
 }
-function save(){
+async function applySession(session){
+  if(!session||session.user?.email?.toLowerCase()!==OWNER_EMAIL){resetView();return}
+  if(ownerSession)return;
+  const {data:userData,error}=await client.auth.getUser();
+  if(error||!userData.user||userData.user.email?.toLowerCase()!==OWNER_EMAIL||!userData.user.email_confirmed_at){resetView("Akun belum terverifikasi. Periksa email pemilik.");return}
+  ownerSession=true;$("authPanel").hidden=true;$("appShell").hidden=false;$("ownerPassword").value="";
+  await readCustomers();
+}
+async function authenticate(activate=false){
+  if(!client){authMessage("Layanan login belum termuat. Muat ulang halaman.");return}
+  const password=$("ownerPassword").value;if(password.length<8){authMessage("Gunakan minimal 8 karakter.");return}
+  $("loginBtn").disabled=$("activateBtn").disabled=true;
+  authMessage(activate?"Mengirim verifikasi akun…":"Memeriksa login…");
   try{
-    localStorage.setItem(KEY,JSON.stringify(data));
-    return true;
-  }catch(e){
-    console.error("Data lokal gagal disimpan:",e);
-    showToast("Gagal menyimpan data");
-    return false;
-  }
+    if(activate){
+      const {data:result,error}=await client.auth.signUp({email:OWNER_EMAIL,password,options:{emailRedirectTo:new URL("./",location.href).href}});
+      if(error)throw error;
+      if(result.session)await applySession(result.session);
+      else authMessage("Periksa email pemilik untuk konfirmasi. Setelah itu kembali dan masuk dengan kata sandi yang dibuat.");
+    }else{
+      const {data:result,error}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password});
+      if(error)throw error;await applySession(result.session);
+    }
+  }catch(e){authMessage(activate?"Aktivasi belum berhasil. Jika akun sudah dibuat, gunakan Masuk; bila perlu buat pengguna pemilik di dashboard Supabase.":"Tidak dapat masuk. Periksa kata sandi dan pastikan akun sudah terverifikasi.")}
+  finally{$("loginBtn").disabled=$("activateBtn").disabled=false}
 }
+$("loginForm").addEventListener("submit",e=>{e.preventDefault();authenticate(false)});
+$("activateBtn").onclick=()=>authenticate(true);
+$("refreshBtn").onclick=()=>readCustomers();
+$("logoutBtn").onclick=async()=>{if(busy)return;resetView();try{await client.auth.signOut()}catch(e){}};
+window.addEventListener("online",()=>{if(ownerSession&&!editor.classList.contains("show"))readCustomers()});
+window.addEventListener("offline",()=>{if(ownerSession)syncMessage("Koneksi terputus. Perubahan tidak tersimpan sampai online.")});
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
 function updateStats(){}
 function showToast(msg="Nomor disalin"){
@@ -564,31 +579,39 @@ function render(){
   })
 }
 function openEditor(x=null){
-  editingId=x?.id??null;
+  editingId=x?.id??null;editingVersion=x?.version??null;
   $("editorTitle").textContent=x?"Edit Pelanggan":"Tambah Pelanggan";
   setEditCategory(x?.category??"Pulsa");editName.value=x?.name??"";editNumber.value=x?.number??"";
   deleteBtn.classList.toggle("show",!!x);
   categoryOptions.classList.remove("show");categorySelect.classList.remove("open");showEditor();setTimeout(()=>editName.focus(),80)
 }
-form.addEventListener("submit",e=>{
-  e.preventDefault();
-  const name=editName.value.trim().toUpperCase(),number=editNumber.value.trim();
-  if(!name||!number)return;
-  if(editingId){
-    const x=data.find(v=>v.id===editingId);
-    if(x){x.category=editCategory.value;x.name=name;x.number=number}
-  }else data.push({id:"u-"+Date.now(),category:editCategory.value,name,number});
-  if(!save()) return;
-  showHome();render();showToast("Data tersimpan")
+form.addEventListener("submit",async e=>{
+  e.preventDefault();if(!ownerSession||!ready||busy)return;
+  const name=editName.value.trim().toUpperCase(),number=editNumber.value.trim(),category=editCategory.value;
+  if(!name||!number||!category)return;
+  busy=true;syncButtons();const id=editingId,version=editingVersion;
+  try{
+    const row={category,name,number};
+    const result=id?await client.from("customers").update(row).eq("id",id).eq("version",version).select("id").maybeSingle():await client.from("customers").insert(row).select("id").single();
+    if(result.error)throw result.error;
+    if(!result.data){showToast("Data berubah di perangkat lain. Batal lalu muat ulang.");return}
+    editingId=null;editingVersion=null;showHome();showToast("Data tersimpan online");
+    busy=false;await readCustomers();
+  }catch(e){showToast("Penyimpanan belum terkonfirmasi. Muat ulang sebelum mencoba lagi.")}
+  finally{busy=false;syncButtons()}
 });
-deleteBtn.onclick=()=>{
-  if(!editingId)return;
-  if(confirm("Hapus data pelanggan ini?")){
-    const before=data;
-    data=data.filter(x=>x.id!==editingId);
-    if(!save()){data=before;return}
-    showHome();render();showToast("Data dihapus")
-  }
+deleteBtn.onclick=async()=>{
+  if(!editingId||!ready||busy||!ownerSession)return;
+  if(!confirm("Hapus data pelanggan ini?"))return;
+  busy=true;syncButtons();
+  try{
+    const result=await client.from("customers").delete().eq("id",editingId).eq("version",editingVersion).select("id").maybeSingle();
+    if(result.error)throw result.error;
+    if(!result.data){showToast("Data berubah di perangkat lain. Batal lalu muat ulang.");return}
+    editingId=null;editingVersion=null;showHome();showToast("Data dihapus online");
+    busy=false;await readCustomers();
+  }catch(e){showToast("Penghapusan belum terkonfirmasi. Muat ulang sebelum mencoba lagi.")}
+  finally{busy=false;syncButtons()}
 };
 $("cancelBtn").onclick=()=>{editingId=null;showHome()};
 $("backBtn").onclick=()=>{editingId=null;showHome()};
@@ -601,7 +624,11 @@ document.querySelectorAll(".service").forEach(btn=>btn.onclick=()=>{
   document.querySelectorAll(".service").forEach(x=>x.classList.toggle("active",x===btn));
   render()
 });
-render();
+render();syncButtons();
+if(client){
+  client.auth.getSession().then(({data,error})=>{if(error)resetView("Sesi gagal dibaca. Silakan masuk.");else applySession(data.session)}).catch(()=>resetView("Gagal memeriksa sesi."));
+  client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==="SIGNED_OUT")resetView();else if(event==="SIGNED_IN"||event==="INITIAL_SESSION")applySession(session)},0)});
+}else authMessage("Layanan login belum termuat. Periksa koneksi dan muat ulang.");
 
 if("serviceWorker" in navigator){
   let blessingReloaded=false;
@@ -611,7 +638,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./service-worker.js?v=19",{scope:"./"}).then(reg=>{
+    navigator.serviceWorker.register("./service-worker.js?v=20",{scope:"./"}).then(reg=>{
       reg.update().catch(()=>{});
       if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
     }).catch(()=>{});
