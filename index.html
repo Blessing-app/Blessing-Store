@@ -250,8 +250,7 @@
 </style>
 </head>
 <body>
-  <section class="auth-shell" id="authPanel"><img src="./logo-blessing.svg?v=19" alt="Blessing Store" width="64" height="64"><h1>Blessing Store</h1><p>Masuk untuk mengakses data pelanggan yang tersimpan online.</p><form id="loginForm"><label for="ownerEmail">Email pemilik</label><input type="email" id="ownerEmail" value="blessingstore69@gmail.com" readonly autocomplete="username" required><label for="ownerPassword">Kata sandi</label><input type="password" id="ownerPassword" minlength="8" autocomplete="current-password" required><button class="primary" id="loginBtn" type="submit">Masuk</button><button id="activateBtn" type="button">Aktifkan akun pertama</button><p id="authMessage" role="status" aria-live="polite">Memeriksa sesi…</p></form></section>
-<main class="shell" id="appShell" hidden><section class="online-toolbar home-only"><strong id="onlineLabel">Database online</strong><button id="refreshBtn" type="button">Muat ulang</button><button id="logoutBtn" type="button">Keluar</button><span id="syncStatus" role="status" aria-live="polite">Memuat data…</span></section>
+  <main class="shell" id="appShell"><section class="online-toolbar home-only"><strong id="onlineLabel">Database online</strong><button id="refreshBtn" type="button">Muat ulang</button><span id="syncStatus" role="status" aria-live="polite">Memuat data…</span></section>
     <section class="hero home-only">
       <div class="brandline">
         <img class="brand-logo" src="./logo-blessing.svg?v=19" alt="Blessing Store" />
@@ -432,11 +431,7 @@ function syncButtons(){
   $("backupExcelBtn").disabled=!ready||busy||loading;
   for(const el of form.querySelectorAll("button[type=submit],#deleteBtn"))el.disabled=busy||!ready;
 }
-function resetView(message="Silakan masuk dengan akun pemilik."){
-  generation++;ownerSession=false;ready=false;data=[];editingId=null;editingVersion=null;list.innerHTML="";
-  $("appShell").hidden=true;$("authPanel").hidden=false;$("ownerPassword").value="";
-  authMessage(message);showHome();syncButtons();
-}
+function resetView(message="Gagal memuat data."){ready=false;syncMessage(message);syncButtons();}
 async function readCustomers(){
   if(!ownerSession||busy||loading)return false;
   loading=true;syncButtons();const current=++generation;syncMessage("Memuat data…");
@@ -450,36 +445,7 @@ async function readCustomers(){
   }catch(e){if(current===generation){ready=false;data=[];render();syncMessage("Gagal mengambil data. Periksa koneksi lalu muat ulang.");}return false}
   finally{loading=false;syncButtons()}
 }
-async function applySession(session){
-  if(!session||session.user?.email?.toLowerCase()!==OWNER_EMAIL){resetView();return}
-  if(ownerSession)return;
-  const {data:userData,error}=await client.auth.getUser();
-  if(error||!userData.user||userData.user.email?.toLowerCase()!==OWNER_EMAIL||!userData.user.email_confirmed_at){resetView("Akun belum terverifikasi. Periksa email pemilik.");return}
-  ownerSession=true;$("authPanel").hidden=true;$("appShell").hidden=false;$("ownerPassword").value="";
-  await readCustomers();
-}
-async function authenticate(activate=false){
-  if(!client){authMessage("Layanan login belum termuat. Muat ulang halaman.");return}
-  const password=$("ownerPassword").value;if(password.length<8){authMessage("Gunakan minimal 8 karakter.");return}
-  $("loginBtn").disabled=$("activateBtn").disabled=true;
-  authMessage(activate?"Mengirim verifikasi akun…":"Memeriksa login…");
-  try{
-    if(activate){
-      const {data:result,error}=await client.auth.signUp({email:OWNER_EMAIL,password,options:{emailRedirectTo:new URL("./",location.href).href}});
-      if(error)throw error;
-      if(result.session)await applySession(result.session);
-      else authMessage("Periksa email pemilik untuk konfirmasi. Setelah itu kembali dan masuk dengan kata sandi yang dibuat.");
-    }else{
-      const {data:result,error}=await client.auth.signInWithPassword({email:OWNER_EMAIL,password});
-      if(error)throw error;await applySession(result.session);
-    }
-  }catch(e){authMessage(activate?"Aktivasi belum berhasil. Jika akun sudah dibuat, gunakan Masuk; bila perlu buat pengguna pemilik di dashboard Supabase.":"Tidak dapat masuk. Periksa kata sandi dan pastikan akun sudah terverifikasi.")}
-  finally{$("loginBtn").disabled=$("activateBtn").disabled=false}
-}
-$("loginForm").addEventListener("submit",e=>{e.preventDefault();authenticate(false)});
-$("activateBtn").onclick=()=>authenticate(true);
 $("refreshBtn").onclick=()=>readCustomers();
-$("logoutBtn").onclick=async()=>{if(busy)return;resetView();try{await client.auth.signOut()}catch(e){}};
 window.addEventListener("online",()=>{if(ownerSession&&!editor.classList.contains("show"))readCustomers()});
 window.addEventListener("offline",()=>{if(ownerSession)syncMessage("Koneksi terputus. Perubahan tidak tersimpan sampai online.")});
 function esc(s){return String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[m]))}
@@ -625,10 +591,7 @@ document.querySelectorAll(".service").forEach(btn=>btn.onclick=()=>{
   render()
 });
 render();syncButtons();
-if(client){
-  client.auth.getSession().then(({data,error})=>{if(error)resetView("Sesi gagal dibaca. Silakan masuk.");else applySession(data.session)}).catch(()=>resetView("Gagal memeriksa sesi."));
-  client.auth.onAuthStateChange((event,session)=>{setTimeout(()=>{if(event==="SIGNED_OUT")resetView();else if(event==="SIGNED_IN"||event==="INITIAL_SESSION")applySession(session)},0)});
-}else authMessage("Layanan login belum termuat. Periksa koneksi dan muat ulang.");
+if(client){ownerSession=true;readCustomers();}else syncMessage("Database belum tersedia.");
 
 if("serviceWorker" in navigator){
   let blessingReloaded=false;
@@ -638,7 +601,7 @@ if("serviceWorker" in navigator){
     location.reload();
   });
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./service-worker.js?v=20",{scope:"./"}).then(reg=>{
+    navigator.serviceWorker.register("./service-worker.js?v=21",{scope:"./"}).then(reg=>{
       reg.update().catch(()=>{});
       if(reg.waiting)reg.waiting.postMessage({type:"SKIP_WAITING"});
     }).catch(()=>{});
